@@ -2,11 +2,18 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nida — Yapay Zeka Asistanı</title>
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nida">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="https://js.puter.com/v2/"></script>
 <style>
-body{font-family:system-ui;background:#0b1020;color:#eef;margin:0;padding:20px}h1{color:#8ab4ff}input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #334}input{width:100%;background:#101a33;color:#eef}button{background:#4c6fff;color:#fff;border:0;cursor:pointer}#log{background:#0e1730;border:1px solid #334;border-radius:10px;height:420px;overflow:auto;padding:10px;margin:12px 0}.m{padding:9px;border-radius:10px;margin:6px 0;white-space:pre-wrap}.u{background:#4c6fff;margin-left:auto;max-width:80%}.b{background:#1a2547;max-width:80%}.row{display:flex;gap:8px}.row input{flex:1}.s{font-size:12px;color:#9aa7c7}
+body{font-family:system-ui;background:#0b1020;color:#eef;margin:0;padding:20px;padding-top:max(20px,env(safe-area-inset-top))}h1{color:#8ab4ff}input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #334}input{width:100%;background:#101a33;color:#eef}button{background:#4c6fff;color:#fff;border:0;cursor:pointer}#log{background:#0e1730;border:1px solid #334;border-radius:10px;height:60vh;overflow:auto;padding:10px;margin:12px 0}.m{padding:9px;border-radius:10px;margin:6px 0;white-space:pre-wrap}.u{background:#4c6fff;margin-left:auto;max-width:80%}.b{background:#1a2547;max-width:80%}.row{display:flex;gap:8px}.row input{flex:1}.s{font-size:12px;color:#9aa7c7}
 </style>
 </head>
 <body>
@@ -21,6 +28,7 @@ async function send(){const i=document.getElementById('q');const q=i.value.trim(
 try{const r=await puter.ai.chat(hist);const t=typeof r==='string'?r:(r?.message?.content?.[0]?.text||r?.message?.content||String(r));w.textContent=t;hist.push({role:'assistant',content:t})}catch(e){w.textContent='Yanıt alınamadı. Puter girişini tamamlayıp tekrar deneyin.'}}
 document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 add('Merhaba, ben Nida. API anahtarı olmadan soru sorabilirsiniz.','b');
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body>
 </html>
