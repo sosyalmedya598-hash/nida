@@ -1,33 +1,92 @@
 <!doctype html>
-<html lang="tr">
+<html lang='tr'>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>
 <title>Nida — Yapay Zeka Asistanı</title>
-<meta name="theme-color" content="#0b1020">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Nida">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<script src="https://js.puter.com/v2/"></script>
+<meta name='theme-color' content='#ffffff'>
+<meta name='color-scheme' content='light dark'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-title' content='Nida'>
+<meta name='apple-mobile-web-app-status-bar-style' content='default'>
+<link rel='manifest' href='manifest.json'>
+<link rel='icon' href='icon.svg' type='image/svg+xml'>
+<script src='https://js.puter.com/v2/'></script>
 <style>
-body{font-family:system-ui;background:#0b1020;color:#eef;margin:0;padding:20px;padding-top:max(20px,env(safe-area-inset-top))}h1{color:#8ab4ff}input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #334}input{width:100%;background:#101a33;color:#eef}button{background:#4c6fff;color:#fff;border:0;cursor:pointer}#log{background:#0e1730;border:1px solid #334;border-radius:10px;height:60vh;overflow:auto;padding:10px;margin:12px 0}.m{padding:9px;border-radius:10px;margin:6px 0;white-space:pre-wrap}.u{background:#4c6fff;margin-left:auto;max-width:80%}.b{background:#1a2547;max-width:80%}.row{display:flex;gap:8px}.row input{flex:1}.s{font-size:12px;color:#9aa7c7}
+:root{--bg:#fff;--fg:#111;--mu:#6b7280;--bd:#e5e7eb;--sf:#f4f4f6;--ac:#111;--ac2:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--mu:#9ca3af;--bd:#2a2a2e;--sf:#1c1c1e;--ac:#f5f5f7;--ac2:#000}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--fg);padding-bottom:84px;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;padding:max(14px,env(safe-area-inset-top)) 20px 12px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);display:flex;align-items:baseline;gap:10px}
+header b{font-size:20px;font-weight:700;letter-spacing:-.02em}
+main{max-width:720px;margin:auto;padding:16px 20px}section{display:none}section.on{display:block}
+.c{margin-bottom:24px}h3{font-size:22px;margin:4px 0 12px;letter-spacing:-.02em}
+input,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--sf);border:1px solid transparent;border-radius:12px;padding:12px 14px;margin:4px 0;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--bd)}textarea{min-height:100px;resize:vertical}
+button{font:inherit;font-size:15px;border:0;border-radius:12px;padding:11px 16px;background:var(--sf);color:var(--fg);cursor:pointer}.pr{background:var(--ac);color:var(--ac2);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;margin:4px 0}.row>input,.row>select{flex:1}
+#log{height:calc(100vh - 300px);min-height:260px;overflow:auto;padding:4px 0;margin:8px 0}
+.m{padding:10px 14px;border-radius:18px;margin:6px 0;white-space:pre-wrap;line-height:1.5;max-width:86%;width:fit-content}.u{background:var(--ac);color:var(--ac2);margin-left:auto}.b{background:var(--sf)}
+.s{font-size:13px;color:var(--mu)}.o{white-space:pre-wrap;line-height:1.55;margin-top:12px;font-size:15px}
+.it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}.it span{flex:1}.dn span{text-decoration:line-through;color:var(--mu)}
+.k{font-size:26px;font-weight:700;letter-spacing:-.02em}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow-x:auto;gap:2px;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--bd)}
+nav button{flex:1 0 auto;font-size:13px;background:transparent;color:var(--mu);padding:9px 12px}nav button.on{color:var(--fg);background:var(--sf);font-weight:600}
 </style>
 </head>
 <body>
-<h1>Nida</h1>
-<p class="s">API anahtarı gerekmez. İlk kullanımda Puter giriş penceresi açılabilir.</p>
-<div id="log"></div>
-<div class="row"><input id="q" placeholder="Nida’ya sorun"><button id="btn" onclick="send()">Gönder</button></div>
+<header><b>Nida</b><span class='s'>Yapay zeka asistanı</span></header>
+<main>
+<section id='chat' class='on'><div class='c'><select id='mode'><option value='genel'>Genel uzman</option><option value='is'>İş danışmanı</option><option value='kod'>Yazılım mühendisi</option><option value='pazarlama'>Pazarlama uzmanı</option><option value='ogretmen'>Öğretmen</option><option value='hukuk'>Hukuk ön bilgi</option><option value='saglik'>Sağlık bilgisi</option></select><div id='log'></div><div class='row'><input id='q' placeholder='Nida’ya sorun'><button class='pr' onclick='send()'>Gönder</button></div><div class='row'><button onclick='clr()'>Temizle</button><button onclick='voice()'>Sesle sor</button></div></div></section>
+<section id='docs'><div class='c'><h3>Belge</h3><p class='s'>TXT, CSV, JSON veya MD dosyası yükleyin ya da metni yapıştırın.</p><input type='file' id='f' accept='.txt,.csv,.json,.md'><textarea id='dt' placeholder='Belge metni'></textarea><input id='dq' placeholder='Belgeyle ilgili sorunuz'><div class='row'><button class='pr' onclick='askDoc()'>Soru sor</button><button onclick='sumDoc()'>Özetle</button></div><div id='da' class='o'></div></div></section>
+<section id='studio'><div class='c'><h3>İçerik</h3><select id='ct'><option>Instagram gönderisi</option><option>Reels senaryosu</option><option>E-posta</option><option>Blog yazısı</option><option>Ürün açıklaması</option><option>İş teklifi</option><option>CV özeti</option></select><select id='tone'><option>Profesyonel</option><option>Samimi</option><option>Satış odaklı</option><option>Eğitici</option><option>Kısa ve vurucu</option></select><input id='topic' placeholder='Konu'><button class='pr' onclick='mk()'>Üret</button><div id='co' class='o'></div></div></section>
+<section id='tasks'><div class='c'><h3>Görevler</h3><div class='row'><input id='ti' placeholder='Yeni görev'><input id='tp' type='number' min='1' max='5' value='3' style='max-width:70px'><button class='pr' onclick='addT()'>Ekle</button></div><div id='tl'></div><button onclick='plan()'>Nida ile günlük plan yap</button><div id='tpo' class='o'></div></div></section>
+<section id='notes'><div class='c'><h3>Notlar</h3><input id='nt' placeholder='Başlık'><textarea id='nb' placeholder='Not'></textarea><button class='pr' onclick='addN()'>Kaydet</button><div id='nl'></div><button onclick='sumN()'>Notlarımı özetle</button><div id='nso' class='o'></div></div></section>
+<section id='money'><div class='c'><h3>Bütçe</h3><div class='row'><input id='fl' placeholder='Açıklama'><input id='fa' type='number' placeholder='Tutar'></div><div class='row'><select id='ft'><option value='g'>Gelir</option><option value='e'>Gider</option></select><button class='pr' onclick='addF()'>Ekle</button></div><div class='row' style='margin-top:14px'><div><div class='k' id='ki'>0</div><div class='s'>Gelir</div></div><div><div class='k' id='ke'>0</div><div class='s'>Gider</div></div><div><div class='k' id='kb'>0</div><div class='s'>Bakiye</div></div></div><div id='fll'></div><button onclick='anaF()'>Nida analiz etsin</button><div id='fo' class='o'></div></div></section>
+<section id='tools'><div class='c'><h3>Çeviri</h3><textarea id='trt' placeholder='Türkçe yazın, İngilizceye çevrilir; başka dilde yazın, Türkçeye çevrilir'></textarea><button class='pr' onclick='tr()'>Çevir</button><div id='tro' class='o'></div></div><div class='c'><h3>Özetleyici</h3><textarea id='st' placeholder='Uzun metin'></textarea><button class='pr' onclick='sm()'>Özetle</button><div id='so' class='o'></div></div><div class='c'><h3>Pomodoro</h3><div class='k' id='tm'>25:00</div><div class='row'><button class='pr' onclick='sT()'>Başlat</button><button onclick='rT()'>Sıfırla</button></div></div><div class='c'><h3>Şifre</h3><input id='pl' type='number' value='20' min='8' max='64'><button class='pr' onclick='pw()'>Üret</button><div id='po' class='o' style='word-break:break-all'></div></div></section>
+</main>
+<nav><button class='on' data-t='chat'>Sohbet</button><button data-t='docs'>Belge</button><button data-t='studio'>İçerik</button><button data-t='tasks'>Görev</button><button data-t='notes'>Not</button><button data-t='money'>Bütçe</button><button data-t='tools'>Araçlar</button></nav>
 <script>
-const L=document.getElementById('log');const hist=[{role:'system',content:'Sen Nida adında Türkçe konuşan, net ve yardımcı bir yapay zeka asistanısın.'}];
-function add(t,w){const d=document.createElement('div');d.className='m '+w;d.textContent=t;L.appendChild(d);L.scrollTop=1e9;return d}
-async function send(){const i=document.getElementById('q');const q=i.value.trim();if(!q)return;add(q,'u');i.value='';hist.push({role:'user',content:q});const w=add('Yazıyor...','b');
-try{const r=await puter.ai.chat(hist);const t=typeof r==='string'?r:(r?.message?.content?.[0]?.text||r?.message?.content||String(r));w.textContent=t;hist.push({role:'assistant',content:t})}catch(e){w.textContent='Yanıt alınamadı. Puter girişini tamamlayıp tekrar deneyin.'}}
-document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-add('Merhaba, ben Nida. API anahtarı olmadan soru sorabilirsiniz.','b');
+const $=i=>document.getElementById(i),g=(k,d)=>JSON.parse(localStorage.getItem(k)||d),sv=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on')});
+const SYS='Sen Nida adinda, Turkce konusan, net, dogru ve yardimci bir yapay zeka asistanisin. Emin degilsen bunu belirt.';
+const modes={genel:'Genel konularda dengeli ve pratik yanit ver.',is:'Deneyimli is danismani gibi pazar, musteri, fiyat ve risk analizi yap.',kod:'Kidemli yazilim muhendisi gibi kodu acikla, hata bul ve guvenli cozum oner.',pazarlama:'Pazarlama uzmani gibi hedef kitle, mesaj, kanal ve olculebilir KPI oner.',ogretmen:'Sabirli ogretmen gibi basitten karmasiga ornekle anlat.',hukuk:'Turkiye hukuku hakkinda yalnizca genel bilgi ver; kesin hukuki tavsiye verme, avukata yonlendir.',saglik:'Saglik hakkinda yalnizca genel bilgi ver; teshis koyma, acil durumda saglik kurulusuna yonlendir.'};
+async function ai(m){const r=await puter.ai.chat(m);if(typeof r==='string')return r;const c=r&&r.message&&r.message.content;return typeof c==='string'?c:(c&&c[0]&&c[0].text)||String(r)}
+async function gen(o,sys,u){$(o).textContent='Nida düşünüyor...';try{$(o).textContent=await ai([{role:'system',content:SYS+' '+sys},{role:'user',content:u}])}catch(e){$(o).textContent='Yanıt alınamadı. Puter girişini tamamlayıp tekrar deneyin.'}}
+let chat=g('chat','[]');
+function bub(t,w){const d=document.createElement('div');d.className='m '+w;d.textContent=t;$('log').appendChild(d);$('log').scrollTop=1e9;return d}
+if(chat.length){chat.forEach(m=>bub(m.content,m.role=='user'?'u':'b'))}else{bub('Merhaba, ben Nida. Sohbet, belge analizi, içerik, görev, not ve bütçe için yanınızdayım.','b')}
+async function send(){const i=$('q'),q=i.value.trim();if(!q)return;i.value='';bub(q,'u');chat.push({role:'user',content:q});const w=bub('Yazıyor...','b');try{const t=await ai([{role:'system',content:SYS+' '+modes[$('mode').value]},...chat.slice(-20)]);w.textContent=t;chat.push({role:'assistant',content:t});sv('chat',chat.slice(-40))}catch(e){w.textContent='Yanıt alınamadı. Puter girişini tamamlayıp tekrar deneyin.';chat.pop()}}
+function clr(){chat=[];sv('chat',[]);$('log').innerHTML='';bub('Sohbet temizlendi.','b')}
+function voice(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return bub('Bu tarayıcı ses tanımayı desteklemiyor.','b');const r=new S();r.lang='tr-TR';r.onresult=e=>{$('q').value=e.results[0][0].transcript;send()};r.start()}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+$('f').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('dt').value=r.result};r.readAsText(f)};
+function askDoc(){if(!$('dt').value.trim()||!$('dq').value.trim()){$('da').textContent='Belge ve soru gerekli.';return}gen('da','Yalnızca verilen belgeye dayanarak yanıt ver. Belgede yoksa bunu söyle.','Belge: '+$('dt').value.slice(0,15000)+' Soru: '+$('dq').value)}
+function sumDoc(){if(!$('dt').value.trim()){$('da').textContent='Belge metni gerekli.';return}gen('da','Belgeyi madde madde özetle.',$('dt').value.slice(0,15000))}
+function mk(){if(!$('topic').value.trim()){$('co').textContent='Konu girin.';return}gen('co','Deneyimli bir metin yazarısın. Ton: '+$('tone').value+'.',$('ct').value+' hazırla. Konu: '+$('topic').value)}
+let T=g('tasks','[]');
+function rtk(){$('tl').innerHTML=T.slice().sort((a,b)=>a.p-b.p).map(t=>{const i=T.indexOf(t);return `<div class='it ${t.d?'dn':''}'><input type='checkbox' style='width:auto' ${t.d?'checked':''} onchange='tg(${i})'><span>${esc(t.x)} <small class='s'>öncelik ${t.p}</small></span><button onclick='dT(${i})'>Sil</button></div>`}).join('')||"<p class='s'>Görev yok.</p>"}
+function addT(){const v=$('ti').value.trim();if(!v)return;T.push({x:v,p:+$('tp').value||3,d:false});sv('tasks',T);$('ti').value='';rtk()}
+function tg(i){T[i].d=!T[i].d;sv('tasks',T);rtk()}
+function dT(i){T.splice(i,1);sv('tasks',T);rtk()}
+function plan(){const a=T.filter(t=>!t.d);if(!a.length){$('tpo').textContent='Önce görev ekleyin.';return}gen('tpo','Verimlilik koçusun. Kısa ve uygulanabilir yanıt ver.','Görevlerim: '+a.map(t=>t.x+' (öncelik '+t.p+')').join(', ')+'. Bugün için sıralı bir plan yap.')}
+let N=g('notes','[]');
+function rn(){$('nl').innerHTML=N.map((n,i)=>`<div class='it'><span><b>${esc(n.t)}</b><br>${esc(n.b)}</span><button onclick='dN(${i})'>Sil</button></div>`).join('')||"<p class='s'>Not yok.</p>"}
+function addN(){const t=$('nt').value.trim(),b=$('nb').value.trim();if(!t&&!b)return;N.unshift({t:t||'Başlıksız',b});sv('notes',N);$('nt').value='';$('nb').value='';rn()}
+function dN(i){N.splice(i,1);sv('notes',N);rn()}
+function sumN(){if(!N.length){$('nso').textContent='Önce not ekleyin.';return}gen('nso','Notları kısa ve düzenli özetle, yapılacakları çıkar.',N.map(n=>n.t+': '+n.b).join(' | '))}
+let F=g('fin','[]');
+function rf(){const i=F.filter(x=>x.t=='g').reduce((s,x)=>s+x.a,0),e=F.filter(x=>x.t=='e').reduce((s,x)=>s+x.a,0);$('ki').textContent=i.toLocaleString('tr-TR');$('ke').textContent=e.toLocaleString('tr-TR');$('kb').textContent=(i-e).toLocaleString('tr-TR');$('fll').innerHTML=F.map((x,j)=>`<div class='it'><span>${x.t=='g'?'Gelir':'Gider'}: ${esc(x.l)} — ${x.a.toLocaleString('tr-TR')} TL</span><button onclick='dF(${j})'>Sil</button></div>`).join('')}
+function addF(){const a=+$('fa').value;if(!a)return;F.push({l:$('fl').value.trim()||'Kayıt',a,t:$('ft').value});sv('fin',F);$('fl').value='';$('fa').value='';rf()}
+function dF(i){F.splice(i,1);sv('fin',F);rf()}
+function anaF(){if(!F.length){$('fo').textContent='Önce kayıt ekleyin.';return}gen('fo','Kişisel finans danışmanı gibi kısa analiz yap, tasarruf öner. Yatırım tavsiyesi verme.',F.map(x=>(x.t=='g'?'Gelir ':'Gider ')+x.l+' '+x.a+' TL').join('; '))}
+function tr(){if(!$('trt').value.trim())return;gen('tro','Çevirmensin. Metin Türkçe ise İngilizceye, değilse Türkçeye çevir. Yalnızca çeviriyi ver.',$('trt').value)}
+function sm(){if(!$('st').value.trim())return;gen('so','Metni kısa ve net özetle.',$('st').value.slice(0,15000))}
+let tmr,left=1500;const fm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function sT(){clearInterval(tmr);tmr=setInterval(()=>{if(left>0){left--;$('tm').textContent=fm(left)}else{clearInterval(tmr);alert('Odak bloğu tamamlandı!')}},1000)}
+function rT(){clearInterval(tmr);left=1500;$('tm').textContent=fm(left)}
+function pw(){const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*',n=Math.min(64,Math.max(8,+$('pl').value||20)),a=new Uint32Array(n);crypto.getRandomValues(a);$('po').textContent=Array.from(a).map(v=>c[v%c.length]).join('')}
+rtk();rn();rf();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body>
