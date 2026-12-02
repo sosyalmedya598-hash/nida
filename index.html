@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nida — Yapay Zeka Asistanı</title>
+<style>
+body{font-family:system-ui;background:#0b1020;color:#eef;margin:0;padding:20px}h1{color:#8ab4ff}input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #334}input{width:100%;background:#101a33;color:#eef}button{background:#4c6fff;color:#fff;border:0;cursor:pointer}#log{background:#0e1730;border:1px solid #334;border-radius:10px;height:380px;overflow:auto;padding:10px;margin:12px 0}.m{padding:9px;border-radius:10px;margin:6px 0;white-space:pre-wrap}.u{background:#4c6fff;margin-left:auto;max-width:80%}.b{background:#1a2547;max-width:80%}.row{display:flex;gap:8px}.row input{flex:1}
+</style>
+</head>
+<body>
+<h1>Nida</h1>
+<p>OpenAI API anahtarınızı girin, sonra soru sorun.</p>
+<input id="key" type="password" placeholder="OpenAI API anahtarı">
+<div id="log"></div>
+<div class="row"><input id="q" placeholder="Nida’ya sorun"><button onclick="send()">Gönder</button></div>
+<script>
+const L=document.getElementById('log');
+function add(t,w){const d=document.createElement('div');d.className='m '+w;d.textContent=t;L.appendChild(d);L.scrollTop=1e9}
+async function send(){const q=document.getElementById('q').value.trim();if(!q)return;add(q,'u');document.getElementById('q').value='';const k=document.getElementById('key').value.trim();if(!k){add('API anahtarı girin.','b');return}try{const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'system',content:'Sen Nida adında Türkçe konuşan yardımcı bir yapay zeka asistanısın.'},{role:'user',content:q}]})});const j=await r.json();add(j.choices?.[0]?.message?.content||j.error?.message||'Yanıt alınamadı.','b')}catch(e){add('Bağlantı hatası: '+e.message,'b')}}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+add('Merhaba, ben Nida. API anahtarınızı girip soru sorabilirsiniz.','b');
+</script>
+</body>
+</html>
