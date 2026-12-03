@@ -1,0 +1,33 @@
+(function(){
+const $=id=>document.getElementById(id);
+const em=e=>{try{if(!e)return'bilinmeyen hata';if(typeof e==='string')return e;const m=e.message||(e.error&&(e.error.message||e.error))||e.msg||e.code;if(m)return typeof m==='string'?m:JSON.stringify(m).slice(0,200);return JSON.stringify(e).slice(0,200)}catch(x){return'bilinmeyen hata'}};
+const signed=()=>{try{return !!puter.auth.isSignedIn()}catch(e){return false}};
+const bar=document.createElement('div');
+bar.style.cssText='font-size:13px;padding:8px 20px;color:var(--mu);display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+const btn=document.createElement('button');
+btn.style.cssText='font-size:13px;padding:6px 12px';
+const msg=document.createElement('span');
+bar.appendChild(btn);bar.appendChild(msg);
+const hd=document.querySelector('header');
+if(hd)hd.after(bar);
+function upd(){const s=signed();btn.textContent=s?'Puter: giriş yapıldı':'Puter ile giriş yap';btn.className=s?'':'pr'}
+async function login(){try{await puter.auth.signIn();msg.textContent=''}catch(e){msg.textContent='Giriş tamamlanamadı: '+em(e)}upd()}
+btn.onclick=()=>{if(signed()){msg.textContent='Zaten giriş yaptınız.';return}login()};
+async function ensure(){if(signed())return;await puter.auth.signIn();upd()}
+function install(){
+window.ai=async function(m){await ensure();return pick(await puter.ai.chat(m))};
+window.aiS=async function(m,cb){
+try{await ensure();const r=await puter.ai.chat(m,{stream:true});
+if(r&&r[Symbol.asyncIterator]){let a='';for await(const p of r){a+=(p&&p.text)||'';cb(a)}if(!a)throw new Error('boş yanıt');return a}
+return pick(r)}catch(e){msg.textContent='Son hata: '+em(e);upd();throw e}};
+window.gen=async function(o,sys,u){
+$(o).textContent='Nida düşünüyor...';
+try{$(o).textContent=await window.ai([{role:'system',content:SYS+' '+sys},{role:'user',content:u}])}
+catch(e){$(o).textContent='Yanıt alınamadı: '+em(e)+(signed()?'':' Üstteki "Puter ile giriş yap" düğmesine basın.');msg.textContent='Son hata: '+em(e)}
+upd()};
+upd();
+window.addEventListener('focus',upd);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}
+if(typeof gen==='function'&&typeof pick==='function')install();else window.addEventListener('load',install);
+})();

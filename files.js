@@ -25,3 +25,4 @@ if(t.slice(0,4000).split(String.fromCharCode(0)).length>21)throw new Error('Dest
 if(['html','htm','xhtml','xml','svg','mht'].includes(ext))return htmlText(t);
 return t}
 async function loadFiles(files){const st=document.getElementById('fs'),box=document.getElementById('dt');const list=Array.from(files);const parts=[];for(let i=0;i<list.length;i++){const f=list[i];st.textContent='Okunuyor ('+(i+1)+'/'+list.length+'): '+f.name+' ...';try{const t=(await readOne(f)).trim();parts.push((list.length>1?'=== '+f.name+' ==='+NL:'')+t)}catch(e){parts.push('=== '+f.name+' ==='+NL+'[Okunamadı: '+((e&&e.message)||e)+']')}}box.value=parts.join(NL+NL);st.textContent=list.length+' dosya okundu, '+box.value.length.toLocaleString('tr-TR')+' karakter.'+(box.value.length>24000?' Analizde ilk 24.000 karakter kullanılır.':'')}
+(function(){const s=document.createElement('script');s.src='auth.js';document.head.appendChild(s)})();
