@@ -15,11 +15,15 @@ async function login(){try{await puter.auth.signIn();msg.textContent=''}catch(e)
 btn.onclick=()=>{if(signed()){msg.textContent='Zaten giriş yaptınız.';return}login()};
 async function ensure(){if(signed())return;await puter.auth.signIn();upd()}
 function install(){
-window.ai=async function(m){await ensure();return pick(await puter.ai.chat(m))};
-window.aiS=async function(m,cb){
-try{await ensure();const r=await puter.ai.chat(m,{stream:true});
+window.aiS=async function(m,cb,model){
+try{await ensure();const o=model?{stream:true,model:model}:{stream:true};const r=await puter.ai.chat(m,o);
 if(r&&r[Symbol.asyncIterator]){let a='';for await(const p of r){a+=(p&&p.text)||'';cb(a)}if(!a)throw new Error('boş yanıt');return a}
 return pick(r)}catch(e){msg.textContent='Son hata: '+em(e);upd();throw e}};
+window.ai=function(m){return window.aiS(m,function(){})};
+window.one=async function(o,q,m){
+$(o).textContent='...';
+try{$(o).textContent=await window.aiS(q,function(){},m||undefined)}
+catch(e){$(o).textContent='Yanıt alınamadı: '+em(e)}};
 window.gen=async function(o,sys,u){
 $(o).textContent='Nida düşünüyor...';
 try{$(o).textContent=await window.ai([{role:'system',content:SYS+' '+sys},{role:'user',content:u}])}
