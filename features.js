@@ -1,4 +1,4 @@
-/* Nida v6 ek özellikleri. auth.js tarafından yüklenir. */
+/* Nida ek özellikleri (v6). auth.js tarafından yüklenir. */
 (function(){
 if(window.__nidaFeatures)return;window.__nidaFeatures=true;
 const Nida=window.Nida||{};
@@ -12,6 +12,7 @@ try{const f=new File([blob],name,{type:blob.type||'application/octet-stream'});i
 const a=el('a',{href:URL.createObjectURL(blob),download:name,style:'display:none'});document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const trDate=(s,o)=>{try{return new Date(s+'T12:00:00').toLocaleDateString('tr-TR',o||{day:'numeric',month:'short'})}catch(e){return s}};
+window.NidaUI={el:el,safe:safe,LS:LS,saveFile:saveFile,copyText:copyText,ymd:ymd,trDate:trDate};
 
 /* ---------- Görünüm: tema ve yazı boyutu ---------- */
 function applyLook(){const h=document.documentElement;const t=LS.get('nida_theme'),f=LS.get('nida_fs');if(t)h.setAttribute('data-theme',t);else h.removeAttribute('data-theme');if(f)h.setAttribute('data-fs',f);else h.removeAttribute('data-fs');const m=document.querySelector("meta[name='theme-color']");if(m){if(t==='dark')m.setAttribute('content','#000000');else if(t==='light')m.setAttribute('content','#ffffff')}}
@@ -201,7 +202,7 @@ const fz=el('select');[['s','Küçük'],['','Normal'],['l','Büyük'],['xl','Ço
 th.onchange=()=>{LS.set('nida_theme',th.value);applyLook()};fz.onchange=()=>{LS.set('nida_fs',fz.value);applyLook()};
 sec.appendChild(el('div',{class:'c'},[el('h3',{text:'Görünüm'}),el('label',{class:'nx-l',text:'Tema'}),th,el('label',{class:'nx-l',text:'Yanıt yazı boyutu'}),fz]));
 /* yedek */
-const KEYS=['convs','notes','tasks','fin','cmp','greet','nida_model','nida_model_label','nida_theme','nida_fs','nida_city'];
+const KEYS=['convs','notes','tasks','fin','cmp','greet','nida_model','nida_model_label','nida_theme','nida_fs','nida_city','nida_rate','nida_voice','nida_tl','nida_pm'];
 const JSONK=['convs','notes','tasks','fin','cmp'];
 const bst=el('div',{class:'s',style:'margin-top:8px'});
 const bex=el('button',{class:'pr',text:'Yedeği indir'});const bim=el('button',{text:'Yedekten geri yükle'});const bf=el('input',{type:'file',accept:'.json,application/json',style:'display:none'});
@@ -219,3 +220,4 @@ showCur();
 window.loadModels=async function(){try{if(MD)return;MD=true;const l=await puter.ai.listModels();const a=(Array.isArray(l)?l:[]).filter(m=>m&&typeof m.id==='string'&&isText(m)&&DIRECT.indexOf(m.provider)>-1).sort((x,y)=>x.id.localeCompare(y.id,undefined,{numeric:true}));if(!a.length)throw new Error('liste boş');['ma','mb'].forEach(k=>{const s=$(k);s.textContent='';s.appendChild(el('option',{value:'',text:'Varsayılan'}));a.forEach(m=>s.appendChild(el('option',{value:m.puterId||m.id,text:m.id})))})}catch(e){try{MD=false}catch(x){}}};
 });
 })();
+(function(){const s=document.createElement('script');s.src='extras.js';document.head.appendChild(s)})();
