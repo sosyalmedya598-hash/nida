@@ -123,7 +123,7 @@ const names=Object.keys(z.files).filter(k=>{const e=z.files[k];const b=k.split('
 if(!names.length)return '[Zip dosyası boş.]';
 const MAX=40;const out=[];let total=0,done=0;
 for(const k of names.slice(0,MAX)){const b=k.split('/').pop();
-try{const blob=await z.file(k).async('blob');let t=String(await window.readOne(new File([blob],b),1)).trim();const bad=(t.slice(0,4000).match(/[\u0000-\u0008\u000e-\u001f\ufffd]/g)||[]).length;if(bad>8)t='[Metin içermeyen (ikili) dosya atlandı.]';out.push('--- '+k+' ---'+NL+t);total+=t.length}catch(e){out.push('--- '+k+' ---'+NL+'[Okunamadı: '+em(e)+']')}
+try{const blob=await z.file(k).async('blob');let t=String(await window.readOne(new File([blob],b),1)).trim();const bad=(t.slice(0,4000).match(/[\u0000-\u0008\u000e-\u001f\ufffd]/g)||[]).length;if(bad>8)t='[Metin içermeyen (ikili) dosya atlandı.]';out.push('--- '+k+' ---'+NL+t);total+=t.length}catch(e){out.push('--- '+k+' ---'+NL+(em(e)==='Desteklenmeyen dosya türü'?'[Metin içermeyen (ikili) dosya atlandı.]':'[Okunamadı: '+em(e)+']'))}
 done++;if(total>80000)break}
 if(names.length>done)out.push('[Zip içinde '+names.length+' dosya var; ilk '+done+' dosya okundu.]');
 return out.join(NL+NL)};
