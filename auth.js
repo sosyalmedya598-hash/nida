@@ -1,5 +1,5 @@
 (function(){
-const VER='v5';
+const VER='v6';
 const $=id=>document.getElementById(id);
 const em=e=>{try{if(!e)return'bilinmeyen hata';if(typeof e==='string')return e;const m=e.message||(e.error&&(e.error.message||e.error))||e.msg||e.code;if(m)return typeof m==='string'?m:JSON.stringify(m).slice(0,200);return JSON.stringify(e).slice(0,200)}catch(x){return'bilinmeyen hata'}};
 const signed=()=>{try{return !!puter.auth.isSignedIn()}catch(e){return false}};
@@ -18,7 +18,8 @@ async function login(){try{await puter.auth.signIn();msg.textContent=''}catch(e)
 btn.onclick=()=>{if(signed()){msg.textContent='Zaten giriş yaptınız.';return}login()};
 async function ensure(){if(signed())return;await puter.auth.signIn();upd()}
 let DM=null;
-async function defModel(){
+function userModel(){try{return localStorage.getItem('nida_model')||''}catch(e){return ''}}
+async function baseModel(){
 if(DM)return DM;
 let id='gpt-5.4-nano';
 try{
@@ -28,6 +29,28 @@ const f=a.find(x=>x&&x.id==='gpt-5.4-nano')||a.find(x=>x&&typeof x.id==='string'
 if(f)id=f.puterId||f.id;
 }catch(e){}
 DM=id;return DM}
+async function defModel(){return userModel()||await baseModel()}
+async function run(m,cb,md,ctl,media){
+let a='';const o={stream:true,model:md};if(ctl)o.signal=ctl.signal;
+try{
+const r=media?await puter.ai.chat(m,media,o):await puter.ai.chat(m,o);
+if(r&&r[Symbol.asyncIterator]){for await(const p of r){if(p&&p.type==='error')throw new Error(p.message||'sağlayıcı hatası');a+=(p&&p.text)||'';if(a)cb(a)}if(!a)throw new Error('boş yanıt');return a}
+return pick(r)}catch(e){if(ctl&&ctl.signal.aborted&&a)return a;e=e||new Error('bilinmeyen hata');try{e.nidaPartial=!!a}catch(x){}throw e}}
+async function call(m,cb,model,media){
+const ctl=typeof AbortController==='function'?new AbortController():null;window.NidaCtl=ctl;
+try{
+await ensure();
+const um=model?'':userModel();
+const md=model||um||await baseModel();
+try{return await run(m,cb,md,ctl,media)}
+catch(e){
+if(!um||(ctl&&ctl.signal.aborted)||(e&&e.nidaPartial))throw e;
+const bm=await baseModel();if(bm===um)throw e;
+const t=await run(m,cb,bm,ctl,media);
+msg.textContent='Seçili model ('+(localStorage.getItem('nida_model_label')||um)+') yanıt vermedi: '+em(e)+'. Bu yanıt varsayılan modelle üretildi.';
+return t}
+}catch(e){msg.textContent=(ctl&&ctl.signal.aborted)?'Yanıt durduruldu.':'Son hata: '+em(e);upd();throw e}
+finally{if(window.NidaCtl===ctl)window.NidaCtl=null}}
 function rich(d,p){
 p=p.replace(/^#{1,6}[ \t]+/gm,'').replace(/^[ \t]*\*[ \t]+/gm,'• ');
 p.split(/(\*\*[^*\n]+?\*\*)/).forEach(s=>{
@@ -38,10 +61,11 @@ function docPrompt(d){return 'Belge metni (üç tırnak arasında):'+NL+'"""'+NL
 function install(){
 window.render=function(d,t){d.textContent='';d.classList.toggle('w',t.indexOf(F3)>-1);t.split(F3).forEach((p,i)=>{if(i%2==0){if(p)rich(d,p)}else{const nl=p.indexOf(String.fromCharCode(10));const code=(nl>-1&&nl<20?p.slice(nl+1):p).trimEnd();const w=document.createElement('div');w.className='cb';const h=document.createElement('div');h.className='h';const pre=document.createElement('pre');pre.textContent=code;const b=document.createElement('button');b.textContent='Kopyala';b.onclick=()=>{navigator.clipboard.writeText(code).then(()=>{b.textContent='Kopyalandı';setTimeout(()=>{b.textContent='Kopyala'},1500)})};h.appendChild(b);w.appendChild(h);w.appendChild(pre);d.appendChild(w)}})};
 window.clean=function(t){return t.split(F3).filter((_,i)=>i%2==0).join(' ').replace(/\*\*/g,'').replace(/^#{1,6}[ \t]+/gm,'')};
-window.aiS=async function(m,cb,model){
-try{await ensure();const md=model||await defModel();const r=await puter.ai.chat(m,{stream:true,model:md});
-if(r&&r[Symbol.asyncIterator]){let a='';for await(const p of r){a+=(p&&p.text)||'';cb(a)}if(!a)throw new Error('boş yanıt');return a}
-return pick(r)}catch(e){msg.textContent='Son hata: '+em(e);upd();throw e}};
+window.aiS=function(m,cb,model){return call(m,cb||function(){},model)};
+window.Nida={VER:VER,em:em,signed:signed,ensure:ensure,upd:upd,userModel:userModel,baseModel:baseModel,defModel:defModel,rich:rich,
+say:function(t){msg.textContent=t||''},
+stop:function(){try{if(window.NidaCtl)window.NidaCtl.abort()}catch(e){}},
+img:function(prompt,url,cb,model){return call(prompt,cb||function(){},model,url)}};
 window.ai=function(m){return window.aiS(m,function(){})};
 window.one=async function(o,q,m){
 $(o).textContent='...';
@@ -59,6 +83,7 @@ window.gen('da','Kullanıcı sana bir belge metni verdi ve bu belge hakkında so
 upd();
 window.addEventListener('focus',upd);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+(function(){const s=document.createElement('script');s.src='features.js';document.head.appendChild(s)})();
 }
 if(typeof gen==='function'&&typeof pick==='function')install();else window.addEventListener('load',install);
 })();
