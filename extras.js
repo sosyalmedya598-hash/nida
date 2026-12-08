@@ -1,4 +1,4 @@
-/* Nida ek özellikleri (v7). features.js tarafından yüklenir. */
+/* Nida ek özellikleri (v7, v11'de genişletildi). features.js tarafından yüklenir. */
 (function(){
 if(window.__nidaExtras)return;
 const UI=window.NidaUI;if(!UI)return;
@@ -9,6 +9,7 @@ const low=s=>String(s).toLocaleLowerCase('tr');
 /* Türkçe yazımlı sayı: 1.250,50 → 1250.5 ; 2,5 → 2.5 ; 1.250 → 1250 ; 0.5 → 0.5 */
 function num(s){s=String(s).replace(/\s/g,'');if(!s)return NaN;if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
 const fmt=(n,d)=>Number(n).toLocaleString('tr-TR',{maximumFractionDigits:d==null?2:d});
+UI.num=num;UI.fmt=fmt;UI.calc=function(x){return calcExpr(x)};
 const CATS=['Market','Fatura','Kira','Ulaşım','Yeme içme','Sağlık','Eğlence','Giyim','Eğitim','Diğer'];
 const CATK=[['Market',/market|bakkal|manav|kasap|migros|bim\b|şok\b|a101|alışveriş/],['Fatura',/fatura|elektrik|doğal ?gaz|internet|telefon|aidat|\bsu\b/],['Kira',/kira/],['Ulaşım',/benzin|mazot|yakıt|otobüs|taksi|dolmuş|metro|bilet|otopark|uçak/],['Yeme içme',/yemek|lokanta|restoran|kafe|kahve|çay|döner|pizza|simit/],['Sağlık',/eczane|ilaç|doktor|hastane|muayene|diş/],['Eğlence',/sinema|konser|oyun|netflix|spotify|tiyatro/],['Giyim',/giyim|kıyafet|ayakkabı|mont|pantolon|elbise/],['Eğitim',/okul|kurs|kitap|kırtasiye|eğitim/]];
 function guessCat(l){const t=low(l);for(const c of CATK)if(c[1].test(t))return c[0];return 'Diğer'}
@@ -75,14 +76,16 @@ try{if(!busy)draw()}catch(e){}
 
 /* ---------- Sohbet: yazılı ve sesli komutlar ---------- */
 safe('komutlar',()=>{
-const HELP=['Yazarak ya da sesle verebileceğiniz komutlar:','• görev ekle süt al','• görev ekle yarın faturayı öde','• gider ekle 250 market','• gelir ekle 5000 maaş','• not et: kapı şifresi 1234','• harita: Kaleiçi','• günün özeti'].join(NL);
+const HELP=['Yazarak ya da sesle verebileceğiniz komutlar:','• görev ekle süt al','• görev ekle yarın faturayı öde','• gider ekle 250 market','• gelir ekle 5000 maaş','• not et: kapı şifresi 1234','• harita: Kaleiçi','• günün özeti','• hesapla 1250 * 18%','• son depremler'].join(NL);
 function addTask(x){let due='';let m=low(x).match(/^(bugün|yarın)\s+(.+)$/);if(m){x=x.slice(x.length-m[2].length)}else{m=low(x).match(/^(.+?)\s+(bugün|yarın)$/);if(m)x=x.slice(0,m[1].length)}
 if(m){const d=new Date();if((m[1]==='yarın')||(m[2]==='yarın'))d.setDate(d.getDate()+1);due=ymd(d)}
 x=x.trim();const o={x:x,p:3,d:false};if(due)o.due=due;T.push(o);sv('tasks',T);rtk();return 'Görev eklendi: '+x+(due?' (son tarih: '+trDate(due)+')':'')}
-function addMoney(kind,amt,label){const a=num(amt);if(!(a>0))return 'Tutarı anlayamadım. Örnek: gider ekle 250 market';const t=kind==='gelir'?'g':'e';label=label.trim()||'Kayıt';const o={l:label,a:a,t:t,d:ymd(new Date())};if(t==='e')o.c=guessCat(label);F.push(o);sv('fin',F);rf();return (t==='g'?'Gelir':'Gider')+' eklendi: '+label+' — '+fmt(a)+' TL'+(o.c?' ('+o.c+')':'')}
+function addMoney(kind,amt,label){const a=num(amt);if(!(a>0))return 'Tutarı anlayamadım. Örnek: gider ekle 250 market';const t=kind==='gelir'?'g':'e';label=label.trim()||'Kayıt';const o={l:label,a:a,t:t,d:ymd(new Date())};if(t==='e')o.c=guessCat(label);F.push(o);sv('fin',F);rf();return (t==='g'?'Gelir':'Gider')+' eklendi: '+label+' — '+fmt(a)+' TL'+(o.c?' ('+o.c+')':'')+(t==='e'&&window.NidaLimNote?window.NidaLimNote():'')}
 function cmd(q){const s=q.replace(/[.!?]+$/,'').trim(),l=low(s);let m;
 if(/^(komutlar|komut listesi|yardım)$/.test(l))return HELP;
 if(/^(günün özeti|günlük özet|gün özeti|bugünün özeti)$/.test(l))return {run:briefChat};
+if(/^(son depremler|depremler|son deprem|deprem listesi)$/.test(l))return window.NidaQuakeChat?{run:window.NidaQuakeChat}:null;
+if((m=l.match(/^hesapla\s*:?\s*(.+)$/))){const ex=m[1].replace(/=+\s*$/,'').replace(/çarpı|kere/g,'*').replace(/bölü/g,'/').replace(/artı/g,'+').replace(/eksi/g,'-').replace(/üzeri/g,'^').replace(/yüzde\s*(\d[\d.,]*)/g,'$1%').trim();try{return ex+' = '+fmt(calcExpr(ex),10)}catch(e){return e&&e.message==='zero'?'Sıfıra bölünemez.':null}}
 if((m=l.match(/^(?:yeni\s+)?görev\s+(?:ekle|oluştur|yaz)\s*:?\s*(.+)$/))||(m=l.match(/^görev\s*:\s*(.+)$/)))return addTask(s.slice(s.length-m[1].length));
 if((m=l.match(/^(gider|gelir|harcama)\s+ekle\s*:?\s*(\d[\d.,]*)\s*(?:tl|lira|₺)?\s*(.*)$/)))return addMoney(m[1],m[2],s.slice(s.length-m[3].length));
 if((m=l.match(/^(gider|gelir|harcama)\s+ekle\s*:?\s*(.+?)\s+(\d[\d.,]*)\s*(?:tl|lira|₺)?$/)))return addMoney(m[1],m[3],s.slice(l.indexOf(m[2],m[1].length+5),l.indexOf(m[2],m[1].length+5)+m[2].length));
@@ -223,4 +226,5 @@ const nb=document.querySelector("nav button[data-t='settings']");if(nb)nb.addEve
 });
 
 window.__nidaExtras=true;
+(function(){const s=document.createElement('script');s.src='more.js';document.head.appendChild(s)})();
 })();

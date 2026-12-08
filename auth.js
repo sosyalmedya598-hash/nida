@@ -1,5 +1,5 @@
 (function(){
-const VER='v10';
+const VER='v11';
 const $=id=>document.getElementById(id);
 const em=e=>{try{if(!e)return'bilinmeyen hata';if(typeof e==='string')return e;const m=e.message||(e.error&&(e.error.message||e.error))||e.msg||e.code;if(m)return typeof m==='string'?m:JSON.stringify(m).slice(0,200);return JSON.stringify(e).slice(0,200)}catch(x){return'bilinmeyen hata'}};
 const signed=()=>{try{return !!puter.auth.isSignedIn()}catch(e){return false}};

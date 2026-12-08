@@ -168,10 +168,11 @@ const sr=el('input',{type:'search',id:'nx-nsr',placeholder:'Notlarda ara'});nl.p
 const saveBtn=document.querySelector('#notes button.pr');
 function setEd(n){ED=n;if(saveBtn)saveBtn.textContent=n?'Güncelle':'Kaydet'}
 const fold=x=>String(x).toLocaleLowerCase('tr').replace(/ı/g,'i');
-window.rn=function(){const q=fold(sr.value.trim());const rows=N.map((n,i)=>({n:n,i:i})).filter(o=>!q||fold(o.n.t+' '+o.n.b).indexOf(q)>-1);
-nl.innerHTML=rows.map(o=>"<div class='it'><span><b>"+esc(o.n.t)+"</b><br>"+esc(o.n.b)+"</span><button onclick='edN("+o.i+")'>Düzenle</button><button onclick='dN("+o.i+")'>Sil</button></div>").join('')||"<p class='s'>"+(q?'Eşleşen not yok.':'Not yok.')+"</p>"};
+window.rn=function(){const q=fold(sr.value.trim());const rows=N.map((n,i)=>({n:n,i:i})).filter(o=>!q||fold(o.n.t+' '+o.n.b).indexOf(q)>-1).sort((a,b)=>((b.n.pin?1:0)-(a.n.pin?1:0))||(a.i-b.i));
+nl.innerHTML=rows.map(o=>"<div class='it'><span><button class='nx-pb' onclick='pinN("+o.i+")' aria-label='"+(o.n.pin?"Sabitlemeyi kaldır":"Sabitle")+"'>"+(o.n.pin?"★":"☆")+"</button><b>"+esc(o.n.t)+"</b><br>"+esc(o.n.b)+"</span><button onclick='edN("+o.i+")'>Düzenle</button><button onclick='dN("+o.i+")'>Sil</button></div>").join('')||"<p class='s'>"+(q?'Eşleşen not yok.':'Not yok.')+"</p>"};
+window.pinN=function(i){const n=N[i];if(!n)return;if(n.pin)delete n.pin;else n.pin=true;sv('notes',N);rn()};
 window.edN=function(i){const n=N[i];if(!n)return;$('nt').value=n.t;$('nb').value=n.b;setEd(n);$('nb').focus()};
-window.addN=function(){const t=$('nt').value.trim(),b=$('nb').value.trim();if(!t&&!b)return;const o={t:t||'Başlıksız',b:b};const k=ED?N.indexOf(ED):-1;if(k>-1)N[k]=o;else N.unshift(o);setEd(null);sv('notes',N);$('nt').value='';$('nb').value='';rn()};
+window.addN=function(){const t=$('nt').value.trim(),b=$('nb').value.trim();if(!t&&!b)return;const o={t:t||'Başlıksız',b:b};const k=ED?N.indexOf(ED):-1;if(k>-1){if(N[k].pin)o.pin=true;N[k]=o}else N.unshift(o);setEd(null);sv('notes',N);$('nt').value='';$('nb').value='';rn()};
 const dN0=window.dN;window.dN=function(i){if(ED&&N[i]===ED){setEd(null);$('nt').value='';$('nb').value=''}return dN0(i)};
 sr.addEventListener('input',()=>rn());
 rn();
@@ -202,7 +203,7 @@ const fz=el('select');[['s','Küçük'],['','Normal'],['l','Büyük'],['xl','Ço
 th.onchange=()=>{LS.set('nida_theme',th.value);applyLook()};fz.onchange=()=>{LS.set('nida_fs',fz.value);applyLook()};
 sec.appendChild(el('div',{class:'c'},[el('h3',{text:'Görünüm'}),el('label',{class:'nx-l',text:'Tema'}),th,el('label',{class:'nx-l',text:'Yanıt yazı boyutu'}),fz]));
 /* yedek */
-const KEYS=['convs','notes','tasks','fin','cmp','greet','nida_model','nida_model_label','nida_theme','nida_fs','nida_city','nida_rate','nida_voice','nida_tl','nida_pm'];
+const KEYS=['convs','notes','tasks','fin','cmp','greet','nida_model','nida_model_label','nida_theme','nida_fs','nida_city','nida_rate','nida_voice','nida_tl','nida_pm','nida_lim'];
 const JSONK=['convs','notes','tasks','fin','cmp'];
 const bst=el('div',{class:'s',style:'margin-top:8px'});
 const bex=el('button',{class:'pr',text:'Yedeği indir'});const bim=el('button',{text:'Yedekten geri yükle'});const bf=el('input',{type:'file',accept:'.json,application/json',style:'display:none'});
