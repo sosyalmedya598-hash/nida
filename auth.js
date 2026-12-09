@@ -1,5 +1,5 @@
 (function(){
-const VER='v13';
+const VER='v14';
 const $=id=>document.getElementById(id);
 const em=e=>{try{if(!e)return'bilinmeyen hata';if(typeof e==='string')return e;const m=e.message||(e.error&&(e.error.message||e.error))||e.msg||e.code;if(m)return typeof m==='string'?m:JSON.stringify(m).slice(0,200);return JSON.stringify(e).slice(0,200)}catch(x){return'bilinmeyen hata'}};
 const signed=()=>{try{return !!puter.auth.isSignedIn()}catch(e){return false}};
@@ -22,9 +22,6 @@ st.textContent='.nerr{margin:0 20px 12px;padding:12px 14px;border:1px solid #fca
 +'.nerr .ni{flex:none;width:20px;height:20px;border-radius:50%;background:#dc2626;color:#fff;font-size:13px;line-height:20px;text-align:center;font-weight:700}'
 +'.nerr .nt{flex:1;min-width:0}'
 +'.nerr p{margin:6px 0 0}'
-+'.nerr details{margin-top:8px;font-size:12px}'
-+'.nerr summary{cursor:pointer}'
-+'.nerr pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-size:12px;background:transparent;padding:0;color:inherit}'
 +'.nerr .na{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
 +'.nerr button{font-size:13px;padding:6px 12px}'
 +'.nerr-t{color:#b91c1c;font-weight:600}'
@@ -40,17 +37,16 @@ if(/\b5\d\d\b|overloaded|unavailable/.test(s))return'Yapay zekâ servisi şu an 
 return''}
 function mk(t,x){const n=document.createElement(t);if(x)n.textContent=x;return n}
 function info(t){box.style.display='none';box.textContent='';msg.textContent=t||''}
-function fail(title,text,detail,acts){
+function fail(title,text,acts){
 msg.textContent='';box.textContent='';
 const h=mk('div');h.className='nh';const i=mk('span','!');i.className='ni';i.setAttribute('aria-hidden','true');const tt=mk('span',title||'Hata');tt.className='nt';h.appendChild(i);h.appendChild(tt);box.appendChild(h);
 if(text)box.appendChild(mk('p',text));
-if(detail){const d=mk('details');d.appendChild(mk('summary','Teknik ayrıntı'));d.appendChild(mk('pre',detail));box.appendChild(d)}
 const a=mk('div');a.className='na';
 (acts||[]).forEach(x=>{const b=mk('button',x[0]);b.className='pr';b.onclick=x[1];a.appendChild(b)});
 const c=mk('button','Kapat');c.onclick=()=>info('');a.appendChild(c);box.appendChild(a);
 box.style.display='block'}
-function failE(title,e,extra){const w=why(e),r=em(e);fail(title,(w||r)+(extra?' '+extra:''),w?r:'')}
-function errOut(d,t,e){d.textContent='';const s=mk('span',t+(why(e)||em(e)));s.className='nerr-t';d.appendChild(s);if(why(e)){d.appendChild(document.createTextNode(NL));const x=mk('span','Teknik ayrıntı: '+em(e));x.style.cssText='font-size:12px;color:var(--mu)';d.appendChild(x)}}
+function failE(title,e,extra){fail(title,(why(e)||em(e))+(extra?' '+extra:''))}
+function errOut(d,t,e){d.textContent='';const s=mk('span',t+(why(e)||em(e)));s.className='nerr-t';d.appendChild(s)}
 function toDef(){try{localStorage.setItem('nida_model','');localStorage.setItem('nida_model_label','')}catch(e){}info('Varsayılan modele dönüldü.')}
 function upd(){const s=signed();btn.textContent=s?'Puter: giriş yapıldı':'Puter ile giriş yap';btn.className=s?'':'pr'}
 async function login(){try{await puter.auth.signIn();info('')}catch(e){failE('Giriş tamamlanamadı',e)}upd()}
@@ -87,7 +83,7 @@ catch(e){
 if(!um||(ctl&&ctl.signal.aborted)||(e&&e.nidaPartial))throw e;
 const bm=await baseModel();if(bm===um)throw e;
 const t=await run(m,cb,bm,ctl,media);
-{const w=why(e),r=em(e);fail('Hata: seçili model çalışmadı','Seçili model ('+(localStorage.getItem('nida_model_label')||um)+') yanıt vermedi. '+(w||r)+' Bu yanıt varsayılan modelle üretildi.',w?r:'',[['Varsayılan modele dön',toDef]])}
+fail('Hata: seçili model çalışmadı','Seçili model ('+(localStorage.getItem('nida_model_label')||um)+') yanıt vermedi. '+(why(e)||em(e))+' Bu yanıt varsayılan modelle üretildi.',[['Varsayılan modele dön',toDef]]);
 return t}
 }catch(e){if(ctl&&ctl.signal.aborted)info('Yanıt durduruldu.');else failE('Hata: yanıt alınamadı',e,signed()?'':'Üstteki "Puter ile giriş yap" düğmesine basın.');upd();throw e}
 finally{if(window.NidaCtl===ctl)window.NidaCtl=null}}
@@ -103,7 +99,7 @@ window.render=function(d,t){d.textContent='';d.classList.toggle('w',t.indexOf(F3
 window.clean=function(t){return t.split(F3).filter((_,i)=>i%2==0).join(' ').replace(/\*\*/g,'').replace(/^#{1,6}[ \t]+/gm,'')};
 window.aiS=function(m,cb,model){return call(m,cb||function(){},model)};
 window.Nida={VER:VER,em:em,signed:signed,ensure:ensure,upd:upd,userModel:userModel,baseModel:baseModel,defModel:defModel,rich:rich,
-say:function(t,err){t=t||'';if(t&&(err||/hata|alınamad|yapılamad|okunamad|başarısız/i.test(t)))fail('Hata',t.replace(/^(⚠\s*)?(Son hata|Hata):\s*/i,''),'');else info(t)},fail:fail,why:why,errOut:errOut,
+say:function(t,err){t=t||'';if(t&&(err||/hata|alınamad|yapılamad|okunamad|başarısız/i.test(t)))fail('Hata',t.replace(/^(⚠\s*)?(Son hata|Hata):\s*/i,''));else info(t)},fail:fail,why:why,errOut:errOut,
 stop:function(){try{if(window.NidaCtl)window.NidaCtl.abort()}catch(e){}},
 img:function(prompt,url,cb,model){return call(prompt,cb||function(){},model,url)}};
 window.ai=function(m){return window.aiS(m,function(){})};
